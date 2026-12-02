@@ -1,0 +1,38 @@
+# CodeRabbit — second reader on pull requests.
+#
+# It reads diffs; it runs nothing. Every finding is a hypothesis checked
+# against the code before acting.
+
+language: en-GB
+
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: false
+  poem: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+
+  path_filters:
+    - "!**/*.lock"
+    - "!target/**"
+    - "!dist/**"
+    - "!build/**"
+
+  path_instructions:
+    - path: "src/**/*.rs"
+      instructions: >-
+        nbxgrammar is a Rust constrained-decoding library exposed over a C ABI.
+        Flag any unsafe FFI boundary without null/length validation, any panic
+        crossing the C ABI, any silent fallback on invalid grammar or token
+        masks, and any memory leak across allocator boundaries.
+    - path: "python/**/*.py"
+      instructions: >-
+        Flag ctypes signature mismatches against the Rust C ABI, swallowed
+        error codes, and missing resource cleanup on handle objects.
+
+chat:
+  auto_reply: true
