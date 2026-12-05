@@ -4,6 +4,13 @@ All notable changes to nbxgrammar are documented in this file. The format is bas
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - Unreleased
+
+### Added
+- **Windows on ARM: a wheel.** `py3-none-win_arm64`, built natively on a Windows 11 ARM64 runner and tested there like
+  the other five (the crate's oracle tests and the installed wheel's tests), so `pip install nbxgrammar` on Windows
+  ARM64 no longer falls back to the sdist and its Rust toolchain. Nothing else changes: the same masks, the same C ABI.
+
 ## [0.1.1] - 2026-11-11
 
 ### Changed
