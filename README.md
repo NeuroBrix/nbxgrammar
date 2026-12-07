@@ -1,5 +1,7 @@
 # nbxgrammar
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/NeuroBrix)
+
 NeuroBrix's grammar engine for constrained decoding. It compiles a JSON Schema, or a description of a tool-call
 format, into a matcher that gives at every decoding step the mask of the tokens a model may write next — so the output
 can only be what the schema or the format allows. It is the engine behind `response_format: json_schema` and forced
@@ -53,6 +55,11 @@ denied in CI): the limit is this crate's own 95th percentile when it was set, an
 The crate pins its toolchain (`rust-toolchain.toml`). `pip install .` builds the library with `cargo` and places it in
 the package; `cargo test --release` runs the oracle tests (every mask against a brute force over the vocabulary, every
 completed output against an independent validator).
+
+## Support NeuroBrix
+
+NeuroBrix is open source and built in the open. If it saves you time or runs your models on the GPU you already own, you can help it grow through [GitHub Sponsors](https://github.com/sponsors/NeuroBrix).
+Questions about supporting the project: contact@neurobrix.org
 
 ## License
 
