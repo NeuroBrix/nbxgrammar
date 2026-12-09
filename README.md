@@ -1,6 +1,8 @@
 # nbxgrammar
 
-NeuroBrix's grammar engine for constrained decoding. It compiles a JSON Schema, or a description of a tool-call
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/NeuroBrix)
+
+Part of the **NeuroBrix AI ecosystem** — grammar engine for constrained decoding. It compiles a JSON Schema, or a description of a tool-call
 format, into a matcher that gives at every decoding step the mask of the tokens a model may write next — so the output
 can only be what the schema or the format allows. It is the engine behind `response_format: json_schema` and forced
 `tool_choice` in [NeuroBrix](https://github.com/NeuroBrix/neurobrix)'s OpenAI-compatible server.
