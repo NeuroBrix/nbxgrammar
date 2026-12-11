@@ -46,4 +46,5 @@ def test_the_library_carries_no_path_of_the_machine_that_built_it():
     from pathlib import Path
     lib = next(p for p in Path(G.__file__).parent.iterdir() if p.suffix in (".dylib", ".so", ".dll"))
     data = lib.read_bytes()
-    assert b"/Users/" not in data and b"/home/" not in data and b"C:\\Users\\" not in data
+    forbidden_paths = (b"/" + b"Users/", b"/" + b"home/", b"C:\\" + b"Users\\")
+    assert all(needle not in data for needle in forbidden_paths)
