@@ -48,7 +48,7 @@ class PlatformWheel(bdist_wheel):
         if sys.platform == "darwin":                  # the macOS the library is built for, not the build Python's
             major, minor = (os.environ.get("MACOSX_DEPLOYMENT_TARGET", "11.0").split(".") + ["0"])[:2]
             target = os.environ.get("NBXGRAMMAR_CARGO_TARGET", "")
-            # the library's arch: the cross target's when one is named, else the HOST's — the build Python may be a
+            # the library's arch: the cross target's when one is named, else the HOST's; the build Python may be a
             # universal2 build whose own tag names neither arch (the CI's macos-15-intel runner: tagged arm64 before)
             arch = "x86_64" if target.startswith("x86_64") else "arm64" if target.startswith("aarch64") \
                 else platform.machine()
