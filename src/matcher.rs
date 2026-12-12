@@ -34,7 +34,7 @@ pub struct Matcher<'s> {
 }
 
 /// A matcher's state set aside (the C ABI's handle keeps one between calls): opaque, and bound to the grammar it was
-/// made against — `Matcher::resume` refuses any other by name.
+/// made against: `Matcher::resume` refuses any other by name.
 pub struct State {
     schema: *const Schema,
     stack: Vec<Frame>,

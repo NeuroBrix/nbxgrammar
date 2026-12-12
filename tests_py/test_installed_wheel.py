@@ -42,7 +42,7 @@ def test_an_unenforceable_construct_is_refused_by_name():
 
 def test_the_library_carries_no_path_of_the_machine_that_built_it():
     """The wheel is published: its library names no build path (macOS wrote the absolute build path as the install name
-    by default, which also made two builds of one tree differ) — setup.py remaps the crate's root and sets @rpath."""
+    by default, which also made two builds of one tree differ): setup.py remaps the crate's root and sets @rpath."""
     from pathlib import Path
     lib = next(p for p in Path(G.__file__).parent.iterdir() if p.suffix in (".dylib", ".so", ".dll"))
     data = lib.read_bytes()
