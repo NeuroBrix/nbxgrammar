@@ -18,7 +18,7 @@ All notable changes to nbxgrammar are documented in this file. The format is bas
   (about 92 µs a step on Qwen3's 151 936 tokens over the oracle's walks, before and after). Inside, the brick follows
   NeuroBrix's bricks rule: the matcher's frames are its own (the vocabulary and the C ABI ask it `in_plain_string`,
   `finish`, and keep an opaque `State` that `Matcher::resume` refuses against another grammar, by name), and no
-  function is longer than 53 code lines — `Matcher::feed` was 173, now one method per frame kind; the schema
+  function is longer than 53 code lines - `Matcher::feed` was 173, now one method per frame kind; the schema
   compiler's keyword check, literals, choices and repetitions are named functions.
 
 ### Added
