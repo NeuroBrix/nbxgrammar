@@ -2,8 +2,8 @@
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/NeuroBrix)
 
-Part of the **NeuroBrix AI ecosystem** — grammar engine for constrained decoding. It compiles a JSON Schema, or a description of a tool-call
-format, into a matcher that gives at every decoding step the mask of the tokens a model may write next — so the output
+Part of the **NeuroBrix AI ecosystem** - grammar engine for constrained decoding. It compiles a JSON Schema, or a description of a tool-call
+format, into a matcher that gives at every decoding step the mask of the tokens a model may write next - so the output
 can only be what the schema or the format allows. It is the engine behind `response_format: json_schema` and forced
 `tool_choice` in [NeuroBrix](https://github.com/NeuroBrix/neurobrix)'s OpenAI-compatible server.
 
@@ -32,7 +32,7 @@ matcher.advance(vocab, token_id)              # the token the sampler chose
   differently, `$ref` into `$defs`. Any other constraining keyword is refused by name (a `ValueError`), never ignored;
   annotations (`title`, `description`, `default`, `examples`, ...) are read as annotations.
 - **Descriptions**: literals, schemas, sequences, choices by a literal prefix, repetitions with a separator, free text up
-  to a terminator (`until`, optionally ended by a special token), and exact token ids — what a chat template's tool-call
+  to a terminator (`until`, optionally ended by a special token), and exact token ids - what a chat template's tool-call
   format is made of.
 - **Whitespace**: at most one space where JSON allows whitespace inside a value, never a newline, and none around a
   JSON root.
@@ -45,7 +45,7 @@ generated answers, a mask takes about 15 µs median inside JSON structure and 73
 
 `json` reads a schema's text. `schema` compiles the supported subset (a JSON Schema, or a description) to a node arena
 and refuses what it cannot enforce. `matcher` is the automaton: the state of one output against one compiled grammar,
-stepped by a byte or by a token step; its frames are private — the other modules ask it questions and step it.
+stepped by a byte or by a token step; its frames are private - the other modules ask it questions and step it.
 `vocab` is the token tree and the masks. `ffi` is the C ABI. Each imports only the ones before it, and none of them
 decides what to constrain or when: that is the caller's. No function is longer than 53 code lines (`clippy.toml`,
 denied in CI): the limit is this crate's own 95th percentile when it was set, and it only goes down.
