@@ -48,3 +48,28 @@ def test_the_library_carries_no_path_of_the_machine_that_built_it():
     data = lib.read_bytes()
     forbidden_paths = (b"/" + b"Users/", b"/" + b"home/", b"C:\\" + b"Users\\")
     assert all(needle not in data for needle in forbidden_paths)
+
+
+def _steps(grammar, steps):
+    """Each step (a byte as a 1-char str, a token id as an int) allowed by the mask and advanced, then the end: True when
+    the end of sequence is allowed. The two markers are tokens without bytes after the end of sequence (257, 258)."""
+    v, m = G.Vocab([bytes([b]) for b in range(256)] + [None, None, None], [EOS]), G.Matcher(grammar)
+    allowed = lambda t: bool((m.mask(v).view(np.uint32)[t >> 5] >> (t & 31)) & 1)
+    for s in steps:
+        for t in ([ord(c) for c in s] if isinstance(s, str) else [s]):
+            if not allowed(t):
+                return False
+            m.advance(v, t)
+    return allowed(EOS)
+
+
+def test_a_node_that_may_be_empty_ends_without_a_byte():
+    """An optional part ends unstarted: the output may end before it, and a marker that follows it is allowed (an
+    envelope's calls each followed by an optional newline, 0.1.3)."""
+    assert _steps(G.Grammar.description(json.dumps({"repeat": {"lit": "b"}, "min": 0, "max": 1})), [])
+    assert _steps(G.Grammar.description(json.dumps({"seq": [{"lit": "a"}, {"repeat": {"lit": "b"}, "min": 0, "max": 1}]})), ["a"])
+    env = G.Grammar.description(json.dumps({"repeat": {"seq": [{"token": 257}, {"lit": "{}"}, {"token": 258},
+                                            {"repeat": {"lit": "\n"}, "min": 0, "max": 1}]}, "min": 1}))
+    call = [257, "{}", 258]
+    assert _steps(env, call) and _steps(env, call + ["\n"]) and _steps(env, call + call) and _steps(env, call + ["\n"] + call)
+    assert not _steps(env, call + ["\n", "\n"]) and not _steps(env, [257, "{}"])

@@ -122,22 +122,51 @@ impl<'s> Matcher<'s> {
             Node::Array { .. } => b == b'[',
             Node::Object { .. } => b == b'{',
             Node::AnyOf(a) => a.iter().any(|&j| Self::starts(s, j, b)),
-            Node::Seq(p) => Self::starts(s, p[0], b),
+            Node::Seq(p) => Self::lead(s, p).any(|j| Self::starts(s, j, b)),
             Node::Choice { prefixes, .. } => prefixes.iter().any(|x| x[0] == b),
-            Node::Repeat { node, min, .. } => *min > 0 && Self::starts(s, *node, b),
+            Node::Repeat { node, .. } => Self::starts(s, *node, b),
             Node::Until { .. } => true,
             Node::Token(_) => false,
         }
     }
 
-    fn first_token(s: &Schema, n: usize) -> Option<u32> {
+    /// A node that may match the empty output: a repetition that may take no item, a sequence whose parts all may.
+    /// It ends without a byte or a token step, as `feed` and `feed_token` end it (its repetition frame pops at count
+    /// >= min); `settle` and `token_steps` go on to its parent through it, `starts` and `first_tokens` past it.
+    fn nullable(s: &Schema, n: usize) -> bool {
         match &s.nodes[n] {
-            Node::Token(id) => Some(*id),
-            Node::Until { token, .. } => *token,
-            Node::Seq(p) => Self::first_token(s, p[0]),
-            Node::Repeat { node, min, .. } if *min > 0 => Self::first_token(s, *node),
-            _ => None,
+            Node::Repeat { min, .. } => *min == 0,
+            Node::Seq(p) => p.iter().all(|&j| Self::nullable(s, j)),
+            _ => false,
         }
+    }
+
+    /// The parts of a sequence that may open it: each one up to the first that may not be empty, that one included.
+    fn lead<'a>(s: &'a Schema, parts: &'a [usize]) -> impl Iterator<Item = usize> + 'a {
+        let mut open = true;
+        parts.iter().copied().take_while(move |&j| { let take = open; open = Self::nullable(s, j); take })
+    }
+
+    /// The token steps that may open node `n`, pushed on `out`.
+    fn first_tokens(s: &Schema, n: usize, out: &mut Vec<u32>) {
+        match &s.nodes[n] {
+            Node::Token(id) => out.push(*id),
+            Node::Until { token: Some(t), .. } => out.push(*t),
+            Node::Seq(p) => Self::lead(s, p).for_each(|j| Self::first_tokens(s, j, out)),
+            Node::Repeat { node, .. } => Self::first_tokens(s, *node, out),
+            _ => {}
+        }
+    }
+
+    fn opens_with_token(s: &Schema, n: usize, id: u32) -> bool {
+        let mut t = Vec::new();
+        Self::first_tokens(s, n, &mut t);
+        t.contains(&id)
+    }
+
+    /// The rest of a sequence (from part `idx`) may be empty: the sequence may end here.
+    fn seq_rest_nullable(&self, node: u32, idx: u16) -> bool {
+        match self.node(node) { Node::Seq(p) => p[idx as usize..].iter().all(|&j| Self::nullable(self.schema, j)), _ => false }
     }
 
     /// The frames on top that may end without another byte, popped on a copy: what follows them is the parent's.
@@ -147,7 +176,8 @@ impl<'s> Matcher<'s> {
             let pop = match st.last() {
                 Some(Frame::Num { phase, .. }) => num_end(*phase),
                 Some(Frame::Lit { node, pos, cand }) => self.lit_complete(*node, *pos, *cand),
-                Some(Frame::Seq { node, idx }) => match self.node(*node) { Node::Seq(p) => *idx as usize == p.len(), _ => false },
+                Some(Frame::Value { node, .. }) => Self::nullable(self.schema, *node as usize),
+                Some(Frame::Seq { node, idx }) => self.seq_rest_nullable(*node, *idx),
                 Some(Frame::Rep { node, count, phase, .. }) => match self.node(*node) {
                     Node::Repeat { min, sep, .. } => *count >= *min && (*phase == 0 || *phase == 1) && (sep.is_empty() || *phase != 2),
                     _ => false,
@@ -197,15 +227,14 @@ impl<'s> Matcher<'s> {
         loop {
             match st.last().copied() {
                 Some(Frame::Value { node, .. }) => {
-                    if let Some(t) = Self::first_token(self.schema, node as usize) { out.push(t); }
-                    return out;
+                    Self::first_tokens(self.schema, node as usize, &mut out);
+                    if !Self::nullable(self.schema, node as usize) { return out; }
+                    st.pop();
                 }
                 Some(Frame::Seq { node, idx }) => {
                     let p = match self.node(node) { Node::Seq(p) => p, _ => unreachable!() };
-                    if (idx as usize) < p.len() {
-                        if let Some(t) = Self::first_token(self.schema, p[idx as usize]) { out.push(t); }
-                        return out;
-                    }
+                    Self::lead(self.schema, &p[idx as usize..]).for_each(|j| Self::first_tokens(self.schema, j, &mut out));
+                    if !self.seq_rest_nullable(node, idx) { return out; }
                     st.pop();
                 }
                 Some(Frame::Rep { node, count, phase, .. }) => {
@@ -214,9 +243,7 @@ impl<'s> Matcher<'s> {
                         _ => unreachable!(),
                     };
                     let item_next = phase == 0 || phase == 3 || (phase == 1 && sep.is_empty());
-                    if item_next && count < max {
-                        if let Some(t) = Self::first_token(self.schema, item) { out.push(t); }
-                    }
+                    if item_next && count < max { Self::first_tokens(self.schema, item, &mut out); }
                     if (phase == 0 || phase == 1) && count >= min { st.pop(); } else { return out; }
                 }
                 Some(Frame::Num { phase, .. }) if num_end(phase) => { st.pop(); }
@@ -268,7 +295,7 @@ impl<'s> Matcher<'s> {
                         _ => unreachable!(),
                     };
                     let item_next = phase == 0 || phase == 3 || (phase == 1 && sep.is_empty());
-                    if item_next && count < max && Self::first_token(self.schema, item) == Some(id) {
+                    if item_next && count < max && Self::opens_with_token(self.schema, item, id) {
                         self.stack[top] = Frame::Rep { node, count: count + 1, phase: 1, sp: 0 };
                         self.stack.push(Frame::Value { node: item as u32, ws: 0 });
                     } else if (phase == 0 || phase == 1) && count >= min { self.stack.pop(); } else { return false; }
