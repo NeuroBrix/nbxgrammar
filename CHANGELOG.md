@@ -4,6 +4,26 @@ All notable changes to nbxgrammar are documented in this file. The format is bas
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - Unreleased
+
+### Fixed
+- **A part that may be empty ends without a byte.** A repetition with `min` 0 (and a sequence whose parts all are
+  such) could not end while it had not begun: the output was refused at an end of sequence right before it
+  (`{"seq": [{"lit": "a"}, {"repeat": {"lit": "b"}, "min": 0, "max": 1}]}` took `ab` but not `a`; that repetition
+  alone refused the empty output), and the mask left out a token step of its parent there (a tool-call envelope whose
+  calls each end with an optional newline refused the end, and the next call's opening marker, right after a call).
+  Bytes and token steps fed one by one already ended such a part; the end of sequence and the token steps of the mask
+  now say the same: the matcher settles an unstarted part that may be empty, and the token steps that may open a part
+  look past the empty parts before it. The bytes that may open a repetition with `min` 0, or a sequence whose first
+  parts may be empty, are counted the same way: a repetition whose item opens with a part that may be empty, which
+  never opened an item before, now opens one greedily like any other repetition. The recorded golden masks are
+  unchanged, the C ABI is the same.
+
+### Added
+- `tests/nullable.rs`: the optional root, the sequence ending before an optional part, the envelope with markers as
+  token steps (with and without `max` 1), each test naming the change of the matcher it catches; the installed
+  wheel's test of the same envelope.
+
 ## [0.1.2] - 2026-12-10
 
 ### Added
