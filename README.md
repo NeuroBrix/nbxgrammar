@@ -64,3 +64,5 @@ Apache License 2.0 ([LICENSE](LICENSE)); see [NOTICE](NOTICE). Contributions are
 
 Project: [neurobrix.org](https://neurobrix.org) · documentation: [docs.neurobrix.org](https://docs.neurobrix.org) ·
 contact@neurobrix.org
+
+© 2025–2026 Hocine Benkelaya. NeuroBrix AI ecosystem released under the Apache License 2.0.
