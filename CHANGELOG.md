@@ -4,7 +4,7 @@ All notable changes to nbxgrammar are documented in this file. The format is bas
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.3] - Unreleased
+## [0.1.3] - 2026-12-30
 
 ### Fixed
 - **A part that may be empty ends without a byte.** A repetition with `min` 0 (and a sequence whose parts all are
