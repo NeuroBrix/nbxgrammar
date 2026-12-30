@@ -1,6 +1,11 @@
 # nbxgrammar
 
+[![PyPI](https://img.shields.io/pypi/v/nbxgrammar?color=blue)](https://pypi.org/project/nbxgrammar/)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green)](https://github.com/NeuroBrix/nbxgrammar/blob/main/LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue?logo=python&logoColor=white)](https://pypi.org/project/nbxgrammar/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/NeuroBrix)
+
+[Website](https://neurobrix.org) · [Model Hub (65 models)](https://neurobrix.org/models) · [Documentation](https://docs.neurobrix.org) · [NeuroBrix Engine](https://github.com/NeuroBrix/neurobrix) · [nbxtensor](https://github.com/NeuroBrix/nbxtensor) · [NBX Code](https://github.com/NeuroBrix/nbx-code) · [NeuroBrix Studio](https://github.com/NeuroBrix/neurobrix-studio)
 
 Part of the **NeuroBrix AI ecosystem** - grammar engine for constrained decoding. It compiles a JSON Schema, or a description of a tool-call
 format, into a matcher that gives at every decoding step the mask of the tokens a model may write next - so the output
@@ -14,6 +19,9 @@ platform serves every Python 3.9 or later.
 pip install nbxgrammar
 ```
 
+This installs a precompiled native wheel, with no Rust toolchain needed, on Linux (`x86_64`, `aarch64`), macOS
+(`arm64`, `x86_64`) and Windows (`AMD64`, `ARM64`). NumPy is the only Python dependency.
+
 ```python
 import json, numpy as np, nbxgrammar as G
 
@@ -24,6 +32,15 @@ matcher = G.Matcher(grammar)
 mask = matcher.mask(vocab)                    # int32 words, ceil(vocab / 32): bit v % 32 of word v // 32 = token v allowed
 matcher.advance(vocab, token_id)              # the token the sampler chose
 ```
+
+## Used in NeuroBrix Engine
+
+To get constrained decoding from an application, without driving the matcher yourself, serve a model with
+`neurobrix serve --http`: a chat request with `response_format: json_schema`, or with a `tool_choice` that forces a
+call, goes through this grammar engine. The guide
+[Embed NeuroBrix in Your Application](https://github.com/NeuroBrix/neurobrix/blob/main/docs/guide/embedding.md)
+covers the OpenAI-compatible HTTP API and tool calls, and the
+[flags reference](https://github.com/NeuroBrix/neurobrix/blob/main/docs/reference/flags.md) lists every engine flag.
 
 ## What it enforces
 
