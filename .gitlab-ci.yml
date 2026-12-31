@@ -8,7 +8,7 @@ wheel-linux:
     - nbx-linux
   rules:
     - if: $CI_COMMIT_TAG =~ /^v/
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_REF_PROTECTED == "true"
   script:
     - export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
     - python3 -m venv .venv-gl
@@ -27,7 +27,7 @@ wheel-macos:
     - nbx-macos
   rules:
     - if: $CI_COMMIT_TAG =~ /^v/
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_REF_PROTECTED == "true"
   script:
     - source ~/.zprofile 2>/dev/null || true
     - export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
